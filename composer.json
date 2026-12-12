@@ -1,0 +1,49 @@
+{
+    "name": "zeusi/bulkhead",
+    "description": "A bulkhead for PHP with support for multiple strategies: slots per resource, a reserve of workers kept free in the pool, or any combination of them",
+    "keywords": [
+        "bulkhead",
+        "fault-tolerance",
+        "resilience",
+        "concurrency",
+        "load-shedding",
+        "apcu",
+        "php-fpm"
+    ],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Antonio Turdo",
+            "homepage": "https://github.com/antonioturdo"
+        }
+    ],
+    "homepage": "https://github.com/antonioturdo/bulkhead",
+    "support": {
+        "issues": "https://github.com/antonioturdo/bulkhead/issues",
+        "source": "https://github.com/antonioturdo/bulkhead"
+    },
+    "require": {
+        "php": ">=8.4.15"
+    },
+    "suggest": {
+        "ext-apcu": "Allows the usage of the APCu store",
+        "ext-posix": "Allows the APCu store to recover the slots of killed workers at once"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "friendsofphp/php-cs-fixer": "^3.95"
+    },
+    "autoload": {
+        "psr-4": {
+            "Zeusi\\Bulkhead\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Zeusi\\Bulkhead\\Tests\\": "tests/"
+        }
+    }
+}

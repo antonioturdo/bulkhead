@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }} (${{ matrix.dependencies }})
+    runs-on: ubuntu-latest
+
+    env:
+      REQUIRE_STORAGES: 1
+      REQUIRE_PHP_FPM: 1
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '8.4'
+          - '8.5'
+        dependencies:
+          - highest
+        include:
+          - php: '8.4'
+            dependencies: lowest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: apcu, pcntl, posix
+          ini-values: apc.enable_cli=1
+          coverage: xdebug
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+
+      - name: Run PHPUnit
+        run: ./vendor/bin/phpunit --coverage-clover coverage.xml
+
+      - name: Run PHP CS Fixer
+        if: matrix.dependencies == 'highest'
+        run: ./vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no --sequential
+
+      - name: Run PHPStan
+        if: matrix.dependencies == 'highest'
+        run: ./vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --no-ansi --memory-limit=512M
+
+      - name: Upload coverage to Codecov
+        if: matrix.dependencies == 'highest'
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+          flags: php-${{ matrix.php }}
+          token: ${{ secrets.CODECOV_TOKEN }}
